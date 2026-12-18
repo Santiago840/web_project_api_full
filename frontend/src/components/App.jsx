@@ -24,6 +24,7 @@ function App() {
   const [popup, setPopup] = useState(null);
 
   const [loggedIn, setLoggedIn] = useState(false);
+  const [token, setToken] = useState(() => localStorage.getItem("jwt"));
   const [isCheckingAuth, setIsCheckingAuth] = useState(() =>
     Boolean(localStorage.getItem("jwt")),
   );
@@ -41,26 +42,32 @@ function App() {
   };
 
   useEffect(() => {
-    const token = localStorage.getItem("jwt");
-
     if (!token) {
+      setIsCheckingAuth(false);
       return;
     }
+
+    api.setToken(token);
 
     checkToken(token)
       .then(() => loadInitialData())
       .then(() => {
         setLoggedIn(true);
+        navigate("/");
       })
       .catch((error) => {
         console.error(error);
         localStorage.removeItem("jwt");
+        localStorage.removeItem("userEmail");
+        api.setToken(null);
+        setToken(null);
+        setUserEmail("");
         setLoggedIn(false);
       })
       .finally(() => {
         setIsCheckingAuth(false);
       });
-  }, []);
+  }, [token]);
 
   const handleRegister = (email, password) => {
     register(email, password)
@@ -80,13 +87,10 @@ function App() {
       .then((data) => {
         localStorage.setItem("jwt", data.token);
         localStorage.setItem("userEmail", email);
-        setUserEmail(email);
 
-        return loadInitialData();
-      })
-      .then(() => {
-        setLoggedIn(true);
-        navigate("/");
+        setUserEmail(email);
+        setIsCheckingAuth(true);
+        setToken(data.token);
       })
       .catch((error) => {
         console.error(error);
@@ -102,6 +106,9 @@ function App() {
   const handleLogout = () => {
     localStorage.removeItem("jwt");
     localStorage.removeItem("userEmail");
+
+    api.setToken(null);
+    setToken(null);
 
     setUserEmail("");
     setLoggedIn(false);

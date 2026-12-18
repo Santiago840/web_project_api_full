@@ -36,14 +36,26 @@ const createCard = (req, res) => {
     .catch((err) => handleError(err, res));
 };
 
+
 const deleteCard = (req, res) => {
-  Card.findByIdAndDelete(req.params.cardId)
+  Card.findById(req.params.cardId)
     .orFail(() => {
       const error = new Error('Tarjeta no encontrada');
       error.statusCode = 404;
       throw error;
     })
-    .then((card) => res.send(card))
+    .then((card) => {
+      // Comprobar si el usuario autenticado es el propietario
+      if (card.owner.toString() !== req.user._id) {
+        return res.status(403).send({
+          message: 'No tienes permiso para eliminar esta tarjeta',
+        });
+      }
+
+      // Si es el propietario, eliminar la tarjeta
+      return Card.findByIdAndDelete(req.params.cardId)
+        .then((deletedCard) => res.send(deletedCard));
+    })
     .catch((err) => handleError(err, res));
 };
 

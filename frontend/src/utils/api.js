@@ -1,14 +1,26 @@
+
 class Api {
   constructor(options) {
     this._baseUrl = options.baseUrl;
     this._headers = options.headers;
+    this._token = null;
     this._userUrl = `${this._baseUrl}/users/me`;
     this._cardUrl = `${this._baseUrl}/cards/`;
   }
 
+  // Guardar o actualizar el token JWT
+  setToken(token) {
+    this._token = token;
+  }
+
   _getRequest(url, method = "GET", body = null) {
     const options = {
-      headers: this._headers,
+      headers: {
+        ...this._headers,
+        ...(this._token && {
+          Authorization: `Bearer ${this._token}`,
+        }),
+      },
       method,
     };
 
@@ -66,9 +78,8 @@ class Api {
 }
 
 const api = new Api({
-  baseUrl: "https://around-api.es.tripleten-services.com/v1",
+  baseUrl: "http://localhost:3000",
   headers: {
-    authorization: "a3301193-c1de-42e7-89f6-308a6476ad81",
     "Content-Type": "application/json",
   },
 });

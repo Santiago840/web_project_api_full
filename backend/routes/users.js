@@ -1,8 +1,10 @@
 const router = require('express').Router();
+const auth = require('../middlewares/auth');
 
 const {
   getUsers,
   getUser,
+  getUserInfo,
   createUser,
   updateUser,
   updateAvatar,
@@ -10,9 +12,11 @@ const {
 
 router.get('/', getUsers);
 
+router.get('/users/me', auth, getUserInfo);
+
 router.get('/:userId', getUser);
 
-router.post('/', createUser);
+/* router.post('/', createUser); */
 
 router.patch('/me', updateUser);
 

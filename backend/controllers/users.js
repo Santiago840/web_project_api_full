@@ -1,7 +1,14 @@
+
+const bcrypt = require('bcryptjs');
+const jwt = require('jsonwebtoken');
 const User = require('../models/user');
 
 const handleError = (err, res) => {
-  if (err.name === 'ValidationError' || err.name === 'CastError') {
+  if (
+    err.name === 'ValidationError'
+    || err.name === 'CastError'
+    || err.code === 11000
+  ) {
     return res.status(400).send({
       message: 'Los datos proporcionados no son válidos',
     });
@@ -35,11 +42,43 @@ const getUser = (req, res) => {
     .catch((err) => handleError(err, res));
 };
 
-const createUser = (req, res) => {
-  const { name, about, avatar } = req.body;
+// Obtener información del usuario autenticado
+const getUserInfo = (req, res) => {
+  User.findById(req.user._id)
+    .orFail(() => {
+      const error = new Error('Usuario no encontrado');
+      error.statusCode = 404;
+      throw error;
+    })
+    .then((user) => res.send({
+      _id: user._id,
+      name: user.name,
+      about: user.about,
+      avatar: user.avatar,
+      email: user.email,
+    }))
+    .catch((err) => handleError(err, res));
+};
 
-  User.create({ name, about, avatar })
-    .then((user) => res.status(201).send(user))
+// Registrar usuario
+const createUser = (req, res) => {
+  const { name, about, avatar, email, password } = req.body;
+
+  bcrypt.hash(password, 10)
+    .then((hash) => User.create({
+      name,
+      about,
+      avatar,
+      email,
+      password: hash,
+    }))
+    .then((user) => res.status(201).send({
+      _id: user._id,
+      name: user.name,
+      about: user.about,
+      avatar: user.avatar,
+      email: user.email,
+    }))
     .catch((err) => handleError(err, res));
 };
 
@@ -83,10 +122,36 @@ const updateAvatar = (req, res) => {
     .catch((err) => handleError(err, res));
 };
 
+const login = async (req, res, next) => {
+  try {
+    const { email, password } = req.body;
+
+    const user = await User.findOne({ email }).select('+password');
+
+    if (!user || !(await bcrypt.compare(password, user.password))) {
+      return res.status(401).send({
+        message: 'Correo electrónico o contraseña incorrectos',
+      });
+    }
+
+    const token = jwt.sign(
+      { _id: user._id },
+      process.env.JWT_SECRET || 'dev-secret',
+      { expiresIn: '7d' },
+    );
+
+    return res.send({ token });
+  } catch (error) {
+    return next(error);
+  }
+};
+
 module.exports = {
   getUsers,
   getUser,
+  getUserInfo,
   createUser,
   updateUser,
   updateAvatar,
+  login,
 };

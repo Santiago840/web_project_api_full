@@ -23,6 +23,22 @@ const userSchema = new mongoose.Schema({
       message: 'La URL del avatar no es válida',
     },
   },
+  email: {
+    type: String,
+    required: true,
+    unique: true,
+    validate: {
+      validator(value) {
+        return validator.isEmail(value);
+      },
+      message: 'El correo electrónico no es válido',
+    },
+  },
+  password: {
+    type: String,
+    required: true,
+    select: false,
+  },
 });
 
 module.exports = mongoose.model('user', userSchema);
