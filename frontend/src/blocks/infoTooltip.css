@@ -1,0 +1,20 @@
+.infotooltip {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 32px;
+}
+
+.infotooltip__image {
+  width: 120px;
+  height: 120px;
+  object-fit: contain;
+}
+
+.infotooltip__title {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 900;
+  line-height: 30px;
+}
