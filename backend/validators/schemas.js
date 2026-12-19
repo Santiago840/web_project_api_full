@@ -6,6 +6,10 @@ const cardSchema = Joi.object().keys({
   link: Joi.string().required().custom(validateURL),
 });
 
+const cardIdSchema = Joi.object().keys({
+  cardId: Joi.string().hex().length(24).required(),
+});
+
 const userSchema = Joi.object().keys({
   name: Joi.string().min(2).max(30),
   about: Joi.string().min(2).max(30),
@@ -35,6 +39,7 @@ const updateAvatarSchema = Joi.object().keys({
 
 module.exports = {
   cardSchema,
+  cardIdSchema,
   userSchema,
   authSchema,
   userIdSchema,

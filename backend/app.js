@@ -28,7 +28,7 @@ app.post('/signup', createUser);
 // Proteger las rutas siguientes
 app.use(auth);
 
-// Conexión a MongoDB
+// Conexión a MongoDB Atlas
 mongoose.connect(process.env.MONGODB_URI)
   .then(() => {
     console.log('Conectado a MongoDB');
@@ -54,6 +54,7 @@ app.use(errors());
 // Middleware centralizado de errores
 app.use(errorHandler);
 
+// Iniciar servidor
 app.listen(PORT, '0.0.0.0', () => {
   console.log(`Servidor escuchando en el puerto ${PORT}`);
 });
