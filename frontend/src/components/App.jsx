@@ -137,9 +137,9 @@ function App() {
       .catch(console.error);
   };
 
-  const handleCardLike = (card) => {
+  const handleCardLike = (card, isLiked) => {
     api
-      .changeLikeCardStatus(card._id, !card.isLiked)
+      .changeLikeCardStatus(card._id, !isLiked)
       .then((newCard) => {
         setCards((state) =>
           state.map((currentCard) =>

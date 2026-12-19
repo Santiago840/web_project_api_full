@@ -1,8 +1,15 @@
+import { useContext } from "react";
+import { CurrentUserContext } from "../../contexts/CurrentUserContext";
 import ImagePopup from "../ImagePopup/ImagePopup";
 import RemoveCard from "../RemoveCard/RemoveCard";
 
 export default function Card(props) {
-  const { name, link, isLiked } = props.card;
+  const { name, link, likes } = props.card;
+  const { currentUser } = useContext(CurrentUserContext);
+
+  const isLiked = likes.some(
+    (like) => (typeof like === "string" ? like : like._id) === currentUser._id,
+  );
   const { card, handleOpenPopup, onCardLike, onCardDelete } = props;
 
   const imagePopup = {
@@ -10,7 +17,7 @@ export default function Card(props) {
   };
   const removeCard = {
     title: "¿Estás seguro/a?",
-    children: <RemoveCard card={card} onCardDelete={onCardDelete}/>,
+    children: <RemoveCard card={card} onCardDelete={onCardDelete} />,
   };
 
   const cardLikeButtonClassName = `card__like-button ${
@@ -18,7 +25,7 @@ export default function Card(props) {
   }`;
 
   function handleLikeClick() {
-    onCardLike(card);
+    onCardLike(card, isLiked);
   }
 
   function handleDeleteClick() {
