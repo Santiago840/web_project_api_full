@@ -29,7 +29,7 @@ app.post('/signup', createUser);
 app.use(auth);
 
 // Conexión a MongoDB
-mongoose.connect('mongodb://127.0.0.1:27017/aroundb')
+mongoose.connect(process.env.MONGODB_URI)
   .then(() => {
     console.log('Conectado a MongoDB');
   })
@@ -54,6 +54,6 @@ app.use(errors());
 // Middleware centralizado de errores
 app.use(errorHandler);
 
-app.listen(PORT, () => {
+app.listen(PORT, '0.0.0.0', () => {
   console.log(`Servidor escuchando en el puerto ${PORT}`);
 });
