@@ -1,4 +1,4 @@
-const BASE_URL = "https://se-register-api.en.tripleten-services.com/v1";
+const BASE_URL = import.meta.env.VITE_API_URL || "http://localhost:3000";
 
 const handleResponse = (res) => {
   return res.json().then((data) => {
