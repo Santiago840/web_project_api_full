@@ -1,6 +1,10 @@
+
 const express = require('express');
 const mongoose = require('mongoose');
 const auth = require('./middlewares/auth');
+const errorHandler = require('./middlewares/error-handler');
+const { errors } = require('celebrate');
+const requestLogger = require('./middlewares/request-logger');
 
 const userRouter = require('./routes/users');
 const cardRouter = require('./routes/cards');
@@ -11,11 +15,20 @@ const app = express();
 
 const { login, createUser } = require('./controllers/users');
 
+// Procesar solicitudes JSON
+app.use(express.json());
+
+// Registrar todas las solicitudes
+app.use(requestLogger);
+
+// Rutas públicas
 app.post('/signin', login);
 app.post('/signup', createUser);
 
+// Proteger las rutas siguientes
 app.use(auth);
 
+// Conexión a MongoDB
 mongoose.connect('mongodb://127.0.0.1:27017/aroundb')
   .then(() => {
     console.log('Conectado a MongoDB');
@@ -24,10 +37,22 @@ mongoose.connect('mongodb://127.0.0.1:27017/aroundb')
     console.log('Error connecting to MongoDB:', err);
   });
 
-app.use(express.json());
-
+// Rutas protegidas
 app.use('/users', userRouter);
 app.use('/cards', cardRouter);
+
+// Middleware para rutas inexistentes
+app.use((req, res, next) => {
+  const error = new Error('Recurso solicitado no encontrado');
+  error.statusCode = 404;
+  next(error);
+});
+
+// Manejo de errores de Celebrate
+app.use(errors());
+
+// Middleware centralizado de errores
+app.use(errorHandler);
 
 app.listen(PORT, () => {
   console.log(`Servidor escuchando en el puerto ${PORT}`);

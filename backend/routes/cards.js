@@ -1,4 +1,6 @@
+
 const router = require('express').Router();
+const { celebrate, Segments } = require('celebrate');
 
 const {
   getCards,
@@ -8,14 +10,43 @@ const {
   dislikeCard,
 } = require('../controllers/cards');
 
+const {
+  cardSchema,
+  cardIdSchema,
+} = require('../validators/schemas');
+
 router.get('/', getCards);
 
-router.post('/', createCard);
+router.post(
+  '/',
+  celebrate({
+    [Segments.BODY]: cardSchema,
+  }),
+  createCard,
+);
 
-router.delete('/:cardId', deleteCard);
+router.delete(
+  '/:cardId',
+  celebrate({
+    [Segments.PARAMS]: cardIdSchema,
+  }),
+  deleteCard,
+);
 
-router.put('/:cardId/likes', likeCard);
+router.put(
+  '/:cardId/likes',
+  celebrate({
+    [Segments.PARAMS]: cardIdSchema,
+  }),
+  likeCard,
+);
 
-router.delete('/:cardId/likes', dislikeCard);
+router.delete(
+  '/:cardId/likes',
+  celebrate({
+    [Segments.PARAMS]: cardIdSchema,
+  }),
+  dislikeCard,
+);
 
 module.exports = router;

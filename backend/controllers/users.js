@@ -3,35 +3,13 @@ const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const User = require('../models/user');
 
-const handleError = (err, res) => {
-  if (
-    err.name === 'ValidationError'
-    || err.name === 'CastError'
-    || err.code === 11000
-  ) {
-    return res.status(400).send({
-      message: 'Los datos proporcionados no son válidos',
-    });
-  }
-
-  if (err.statusCode === 404 || err.name === 'DocumentNotFoundError') {
-    return res.status(404).send({
-      message: err.message,
-    });
-  }
-
-  return res.status(500).send({
-    message: 'Error interno del servidor',
-  });
-};
-
-const getUsers = (req, res) => {
+const getUsers = (req, res, next) => {
   User.find({})
     .then((users) => res.send(users))
-    .catch((err) => handleError(err, res));
+    .catch(next);
 };
 
-const getUser = (req, res) => {
+const getUser = (req, res, next) => {
   User.findById(req.params.userId)
     .orFail(() => {
       const error = new Error('Usuario no encontrado');
@@ -39,11 +17,11 @@ const getUser = (req, res) => {
       throw error;
     })
     .then((user) => res.send(user))
-    .catch((err) => handleError(err, res));
+    .catch(next);
 };
 
 // Obtener información del usuario autenticado
-const getUserInfo = (req, res) => {
+const getUserInfo = (req, res, next) => {
   User.findById(req.user._id)
     .orFail(() => {
       const error = new Error('Usuario no encontrado');
@@ -57,11 +35,11 @@ const getUserInfo = (req, res) => {
       avatar: user.avatar,
       email: user.email,
     }))
-    .catch((err) => handleError(err, res));
+    .catch(next);
 };
 
 // Registrar usuario
-const createUser = (req, res) => {
+const createUser = (req, res, next) => {
   const { name, about, avatar, email, password } = req.body;
 
   bcrypt.hash(password, 10)
@@ -79,10 +57,10 @@ const createUser = (req, res) => {
       avatar: user.avatar,
       email: user.email,
     }))
-    .catch((err) => handleError(err, res));
+    .catch(next);
 };
 
-const updateUser = (req, res) => {
+const updateUser = (req, res, next) => {
   const { name, about } = req.body;
 
   User.findByIdAndUpdate(
@@ -99,10 +77,10 @@ const updateUser = (req, res) => {
       throw error;
     })
     .then((user) => res.send(user))
-    .catch((err) => handleError(err, res));
+    .catch(next);
 };
 
-const updateAvatar = (req, res) => {
+const updateAvatar = (req, res, next) => {
   const { avatar } = req.body;
 
   User.findByIdAndUpdate(
@@ -119,7 +97,7 @@ const updateAvatar = (req, res) => {
       throw error;
     })
     .then((user) => res.send(user))
-    .catch((err) => handleError(err, res));
+    .catch(next);
 };
 
 const login = async (req, res, next) => {
