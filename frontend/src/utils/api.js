@@ -77,8 +77,10 @@ class Api {
   }
 }
 
+const BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:3000';
+
 const api = new Api({
-  baseUrl: "http://localhost:3000",
+  baseUrl: BASE_URL,
   headers: {
     "Content-Type": "application/json",
   },
