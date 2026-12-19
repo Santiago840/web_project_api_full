@@ -17,8 +17,27 @@ const authSchema = Joi.object().keys({
   password: Joi.string().required(),
 });
 
+// Validar el ID de usuario en los parámetros de la URL
+const userIdSchema = Joi.object().keys({
+  userId: Joi.string().hex().length(24).required(),
+});
+
+// Validar la actualización del perfil
+const updateUserSchema = Joi.object().keys({
+  name: Joi.string().required().min(2).max(30),
+  about: Joi.string().required().min(2).max(30),
+});
+
+// Validar la actualización del avatar
+const updateAvatarSchema = Joi.object().keys({
+  avatar: Joi.string().required().custom(validateURL),
+});
+
 module.exports = {
   cardSchema,
   userSchema,
   authSchema,
+  userIdSchema,
+  updateUserSchema,
+  updateAvatarSchema,
 };
