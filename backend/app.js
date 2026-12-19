@@ -1,10 +1,10 @@
-
 const express = require('express');
 const mongoose = require('mongoose');
 const auth = require('./middlewares/auth');
 const errorHandler = require('./middlewares/error-handler');
 const { errors } = require('celebrate');
 const requestLogger = require('./middlewares/request-logger');
+const cors = require('cors');
 
 const userRouter = require('./routes/users');
 const cardRouter = require('./routes/cards');
@@ -14,6 +14,10 @@ const { PORT = 3000 } = process.env;
 const app = express();
 
 const { login, createUser } = require('./controllers/users');
+
+app.use(cors({
+  origin: 'https://web-project-api-full-frontend-70l5.onrender.com',
+}));
 
 // Procesar solicitudes JSON
 app.use(express.json());
