@@ -1,6 +1,9 @@
+
 const { errorLogger } = require('../utils/logger');
 
 const errorHandler = (err, req, res, next) => {
+  console.error('ERROR COMPLETO:', err);
+
   errorLogger.error({
     message: err.message,
     method: req.method,
@@ -10,20 +13,23 @@ const errorHandler = (err, req, res, next) => {
 
   if (err.name === 'ValidationError' || err.name === 'CastError') {
     return res.status(400).send({
-      message: 'Los datos proporcionados no son válidos',
+      message: err.message,
+      details: err.errors,
+    });
+  }
+
+  if (err.isJoi || err.name === 'CelebrateError') {
+    return res.status(400).send({
+      message: err.message,
     });
   }
 
   if (err.statusCode === 403) {
-    return res.status(403).send({
-      message: err.message,
-    });
+    return res.status(403).send({ message: err.message });
   }
 
   if (err.statusCode === 404 || err.name === 'DocumentNotFoundError') {
-    return res.status(404).send({
-      message: err.message,
-    });
+    return res.status(404).send({ message: err.message });
   }
 
   if (err.code === 11000) {
