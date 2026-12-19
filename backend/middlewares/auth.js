@@ -11,9 +11,15 @@ const auth = (req, res, next) => {
   }
 
   try {
+    const secret = process.env.JWT_SECRET;
+
+    if (!secret) {
+      throw new Error('JWT_SECRET no está configurado');
+    }
+
     const payload = jwt.verify(
       token.replace('Bearer ', ''),
-      process.env.JWT_SECRET || 'dev-secret',
+      secret,
     );
 
     req.user = payload;

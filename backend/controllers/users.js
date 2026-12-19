@@ -46,7 +46,7 @@ const createUser = (req, res, next) => {
     .then((hash) => User.create({
       name: 'Jacques Cousteau',
       about: 'Explorador',
-      avatar: 'https://practicum-content.s3.us-west-1.amazonaws.com/resources/moved_avatar_7.png',
+      avatar: 'https://external-content.duckduckgo.com/iu/?u=https%3A%2F%2Fwww.cousteau.org%2Fwp-content%2Fuploads%2F2020%2F06%2FJYC_bonnet_rouge_HD-scaled.jpg&f=1&nofb=1&ipt=ca9941db383d19d1b684b74019ce3e7b0c42d00d6742965425a8f9b8475ea8ce&ipo=images',
       email,
       password: hash,
     }))
@@ -100,9 +100,14 @@ const updateAvatar = (req, res, next) => {
     .catch(next);
 };
 
+// Iniciar sesión
 const login = async (req, res, next) => {
   try {
     const { email, password } = req.body;
+
+    if (!process.env.JWT_SECRET) {
+      throw new Error('JWT_SECRET no está configurado');
+    }
 
     const user = await User.findOne({ email }).select('+password');
 
@@ -114,7 +119,7 @@ const login = async (req, res, next) => {
 
     const token = jwt.sign(
       { _id: user._id },
-      process.env.JWT_SECRET || 'dev-secret',
+      process.env.JWT_SECRET,
       { expiresIn: '7d' },
     );
 
