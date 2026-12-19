@@ -1,6 +1,6 @@
-import Popup from "../../Main/Components/Popup/Popup";
-import successIcon from "../../../images/Union.svg";
-import errorIcon from "../../../images/Union-error.svg";
+import Popup from "../../Main/components/Popup/Popup";
+import successIcon from "../../../images/union.svg";
+import errorIcon from "../../../images/union-error.svg";
 
 function InfoTooltip({ isOpen, onClose, type }) {
   if (!isOpen) return null;
