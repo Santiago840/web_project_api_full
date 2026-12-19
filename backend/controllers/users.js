@@ -40,13 +40,13 @@ const getUserInfo = (req, res, next) => {
 
 // Registrar usuario
 const createUser = (req, res, next) => {
-  const { name, about, avatar, email, password } = req.body;
+  const { email, password } = req.body;
 
   bcrypt.hash(password, 10)
     .then((hash) => User.create({
-      name,
-      about,
-      avatar,
+      name: 'Jacques Cousteau',
+      about: 'Explorador',
+      avatar: 'https://practicum-content.s3.us-west-1.amazonaws.com/resources/moved_avatar_7.png',
       email,
       password: hash,
     }))

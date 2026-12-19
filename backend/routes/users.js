@@ -6,7 +6,6 @@ const {
   getUsers,
   getUser,
   getUserInfo,
-  createUser,
   updateUser,
   updateAvatar,
 } = require('../controllers/users');
