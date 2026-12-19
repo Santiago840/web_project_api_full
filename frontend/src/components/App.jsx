@@ -43,7 +43,6 @@ function App() {
 
   useEffect(() => {
     if (!token) {
-      setIsCheckingAuth(false);
       return;
     }
 
@@ -67,7 +66,7 @@ function App() {
       .finally(() => {
         setIsCheckingAuth(false);
       });
-  }, [token]);
+  }, [token, navigate]);
 
   const handleRegister = (email, password) => {
     register(email, password)

@@ -1,4 +1,3 @@
-
 const { errorLogger } = require('../utils/logger');
 
 const errorHandler = (err, req, res, next) => {

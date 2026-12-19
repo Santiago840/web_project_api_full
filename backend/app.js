@@ -1,15 +1,16 @@
-if (process.env.NODE_ENV !== 'production') {
-  require('dotenv').config();
-}
+const dotenv = require('dotenv');
 
+if (process.env.NODE_ENV !== 'production') {
+  dotenv.config();
+}
 const express = require('express');
 const mongoose = require('mongoose');
+const { celebrate, errors, Segments } = require('celebrate');
+const cors = require('cors');
 const auth = require('./middlewares/auth');
 const errorHandler = require('./middlewares/error-handler');
-const { celebrate, errors, Segments } = require('celebrate');
 const { authSchema } = require('./validators/schemas');
 const requestLogger = require('./middlewares/request-logger');
-const cors = require('cors');
 
 const userRouter = require('./routes/users');
 const cardRouter = require('./routes/cards');

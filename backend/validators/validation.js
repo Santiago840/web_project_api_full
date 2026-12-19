@@ -1,5 +1,3 @@
-
-const { Joi } = require('celebrate');
 const validator = require('validator');
 
 // Validar URLs utilizando validator
