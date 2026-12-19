@@ -3,6 +3,7 @@ const mongoose = require('mongoose');
 const auth = require('./middlewares/auth');
 const errorHandler = require('./middlewares/error-handler');
 const { errors } = require('celebrate');
+const { authSchema } = require('./validators/schemas');
 const requestLogger = require('./middlewares/request-logger');
 const cors = require('cors');
 
@@ -25,9 +26,23 @@ app.use(express.json());
 // Registrar todas las solicitudes
 app.use(requestLogger);
 
-// Rutas públicas
-app.post('/signin', login);
-app.post('/signup', createUser);
+// Registro
+app.post(
+  '/signup',
+  celebrate({
+    [Segments.BODY]: authSchema,
+  }),
+  createUser,
+);
+
+// Inicio de sesión
+app.post(
+  '/signin',
+  celebrate({
+    [Segments.BODY]: authSchema,
+  }),
+  login,
+);
 
 // Proteger las rutas siguientes
 app.use(auth);
