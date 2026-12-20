@@ -1,8 +1,13 @@
-const dotenv = require('dotenv');
-
 if (process.env.NODE_ENV !== 'production') {
-  dotenv.config();
+  if (!process.env.MONGODB_URI) {
+    process.env.MONGODB_URI = 'mongodb://127.0.0.1:27017/aroundb';
+  }
+
+  if (!process.env.JWT_SECRET) {
+    process.env.JWT_SECRET = 'dev-secret';
+  }
 }
+
 const express = require('express');
 const mongoose = require('mongoose');
 const { celebrate, errors, Segments } = require('celebrate');
@@ -21,8 +26,13 @@ const app = express();
 
 const { login, createUser } = require('./controllers/users');
 
+const allowedOrigins = [
+  'https://web-project-api-full-frontend-70l5.onrender.com',
+  'http://localhost:3001',
+];
+
 app.use(cors({
-  origin: 'https://web-project-api-full-frontend-70l5.onrender.com',
+  origin: allowedOrigins,
 }));
 
 // Procesar solicitudes JSON
